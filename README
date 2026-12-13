@@ -1,0 +1,151 @@
+# Overcooked - Simulasi Manajemen Pesanan dan Buku Resep Berbasis Console
+## Tugas Besar Struktur Data - Kelompok 17 (DS-49-03)
+
+**Program Studi S1 Sains Data, Fakultas Informatika, Universitas Telkom (2026)**  
+- **Dosen Pengampu:** Fauzan Ramadhan  
+- **Asisten Praktikum:** Glen David Hadiono  
+- **Repositori Program:** [tubes-std-revisi-part2](https://github.com/M-Taufiqurrahman-S/tubes-std-revisi-part2)
+
+## Anggota Kelompok
+1. Dhiya Azmii - 103052500008
+2. Galih Wijayanto - 103052500016
+3. Muhammad Taufiqurrahman Syafei - 103052500041
+
+---
+
+## 🎯 FITUR YANG DIIMPLEMENTASIKAN
+
+### ✅ MODUL PESANAN AKTIF (Doubly Linked List)
+1. **Manajemen Order Bar**
+   - ✅ **Add Order (`insertLastOrder`)** - Menambahkan pesanan baru ke bagian akhir *order bar* berdasarkan menu yang terdaftar di buku resep
+   - ✅ **View Orders (`showAllOrder`)** - Menampilkan seluruh daftar pesanan aktif beserta penanda pesanan fokus (`->`) dan sisa waktu (*timer*)
+   - ✅ **Count Orders (`countOrder`)** - Menghitung jumlah tiket pesanan yang sedang aktif
+   - ✅ **Delete Order (`deleteFirstOrder`, `deleteLastOrder`, `deleteOrder`)** - Menghapus pesanan di posisi awal, tengah, maupun akhir *list* secara dinamis saat selesai disajikan atau hangus
+   
+2. **Navigasi Fokus & Mekanik Waktu**
+   - ✅ **Navigasi Dua Arah (`Next` / `Prev`)** - Menggeser pointer `fokusOrder` ke pesanan berikutnya maupun sebelumnya
+   - ✅ **Countdown Timer (`updateWaktuPesanan`)** - Mengurangi `sisaWaktu` seluruh pesanan aktif sebesar 15 detik setiap kali aksi penyajian dilakukan
+   - ✅ **Auto-Timeout & Penalty** - Pesanan dengan sisa waktu 0 otomatis terhapus dari *list* dengan penalti skor `-20`
+
+### ✅ MODUL BUKU RESEP (Multi Linked List)
+1. **CRUD Resep (*Parent*) & Komposisi Bahan (*Child*)**
+   - ✅ **View (`showAllResep`, `showResepDetail`)** - Menampilkan seluruh daftar resep beserta urutan komposisi bahan dan proses pengolahannya
+   - ✅ **Add (`insertLastResep`, `insertLastBahan`)** - Menambahkan resep baru (ID resep, nama resep, poin) beserta daftar bahan dan proses olahnya (`potong`, `goreng`, `rebus`, dll.)
+   - ✅ **Update (`updateResep`)** - Memperbarui nama dan poin resep (*parent*) serta mengubah atau menambah bahan dan proses olah (*child*) tanpa menghapus resep
+   - ✅ **Delete (`deleteResep`)** - Menghapus resep beserta seluruh daftar bahan terkait
+   - ✅ **Search (`findResep`)** - Mencari resep berdasarkan nama menu
+   
+2. **Resep Bawaan (`initResepBawaan`)**
+   - ✅ `Classic_Burger`
+   - ✅ `Fresh_Salad`
+   - ✅ `Tomato_Soup`
+
+### ✅ MEKANIK MEMASAK & VALIDASI HIDANGAN
+- ✅ **Validasi Urutan Bahan (`validasiHidangan`)** - Memvalidasi kesesuaian nama bahan dan proses pengolahan secara berurutan terhadap daftar *child* resep di MLL
+- ✅ **Penyajian Pesanan (`sajikanPesanan`)** - Menambah skor sesuai poin resep dan menghapus pesanan fokus jika hidangan valid, atau mempertahankan pesanan jika input keliru
+
+---
+
+## 🔧 STRUKTUR DATA YANG DIGUNAKAN
+
+### 1. Daftar Pesanan Aktif — Doubly Linked List (DLL)
+Menyimpan antrean pesanan pelanggan yang bersifat dinamis dengan penunjuk dua arah (`prev` dan `next`) serta pointer `fokusOrder`.
+- **Atribut Data:** `ID pesanan`, `nama menu`, `sisaWaktu` (detik)
+- **Operasi Primitif & Mekanik:** `insertLastOrder`, `deleteFirstOrder`, `deleteLastOrder`, `deleteOrder`, `showAllOrder`, `countOrder`, navigasi `prev`/`next`, dan `updateWaktuPesanan`
+
+### 2. Buku Resep — Multi Linked List (MLL)
+Merepresentasikan hubungan bertingkat satu-ke-banyak (*one-to-many*) antara daftar menu dan komposisi bahannya.
+- **Parent (Resep / Menu):** `ID resep`, `nama resep`, `poin`
+- **Child (Bahan Resep):** `nama bahan`, `proses olah` (`potong`, `goreng`, `rebus`, dll.)
+- **Operasi Primitif & Mekanik:** `insertLastResep`, `insertLastBahan`, `findResep`, `deleteResep`, `showAllResep`, `showResepDetail`, dan `updateResep`
+
+### 3. Status Permainan — Variabel Program
+- `skor` — Menyimpan total perolehan poin pemain selama permainan berlangsung
+- `fokusOrder` — Pointer yang menunjuk ke tiket pesanan yang sedang dipilih untuk dikerjakan
+
+---
+
+## 🐛 TANTANGAN & SOLUSI SELAMA PENGEMBANGAN
+
+1. **Penanganan Pointer `fokusOrder` saat Penghapusan Node (DLL)** ✅ SOLVED
+   - Menyimpan referensi elemen berikutnya (`nextNode = P->next`) dan menggeser pointer `fokusOrder` terlebih dahulu ke `P->next` (atau `P->prev` jika berada di posisi akhir, serta `nullptr` jika *list* kosong) sebelum `deleteOrder` dipanggil agar tidak terjadi *dangling pointer*.
+
+2. **Pembaruan Komposisi Resep Tanpa Menghapus Data (MLL)** ✅ ADDED
+   - Menambahkan prosedur `updateResep` agar pengguna dapat memperbarui nama dan poin resep (*parent*) maupun mengubah/menambah bahan (*child*) berdasarkan nomor urut secara spesifik tanpa harus membuat ulang resep dari awal.
+
+3. **Sinkronisasi Validasi Bahan & Pengurangan Waktu Antarmodul** ✅ FIXED
+   - Memisahkan logika pengecekan urutan bahan ke dalam `validasiHidangan` dan pengurangan hitung mundur waktu ke dalam `updateWaktuPesanan`, lalu menggabungkan keduanya di dalam `sajikanPesanan` agar pembaruan skor dan penalti waktu berjalan konsisten.
+
+---
+
+## 📁 STRUKTUR FILE
+
+```
+tubes-std-revisi-part2/
+├── overcooked.h         # Header & definisi struktur data DLL dan MLL
+├── overcooked.cpp       # Implementasi operasi DLL, MLL, dan mekanik permainan
+├── main.cpp             # Program utama & alur antarmuka console
+└── README.md            # Dokumentasi proyek
+```
+
+---
+
+## 🔨 COMPILE & RUN
+
+### Windows
+```powershell
+g++ main.cpp overcooked.cpp -o program.exe
+.\program.exe
+```
+
+### Linux/Mac
+```bash
+g++ main.cpp overcooked.cpp -o program
+./program
+```
+
+---
+
+## 🎮 CARA MENGGUNAKAN
+
+### Alur Permainan (`jalankanAplikasi` & `menuKelolaResep`)
+1. **Pantau Status & Resep Bawaan:** Program dimulai dengan menampilkan skor awal, jumlah pesanan aktif, pesanan fokus (`fokusOrder`), serta tiga resep bawaan (`Classic_Burger`, `Fresh_Salad`, `Tomato_Soup`).
+2. **Kelola Pesanan Aktif:** Tambahkan pesanan baru dari menu yang tersedia di buku resep, tampilkan seluruh antrean pesanan, atau geser fokus tiket menggunakan navigasi `prev` dan `next`.
+3. **Masak & Sajikan Hidangan:** Cek detail komposisi resep untuk pesanan yang sedang difokuskan, lalu masukkan **nama bahan** dan **proses olah** secara berurutan.
+4. **Kelola Buku Resep:** Buka menu pengelolaan resep untuk melihat seluruh resep, menambah resep beserta bahannya, memperbarui detail resep/bahan, atau menghapus resep yang sudah ada.
+
+### Aturan Input & Sistem Skor
+- **Format Input:** Seluruh navigasi menggunakan pilihan menu berbasis angka dan input teks **tanpa spasi** di *console* (penyimpanan bersifat sementara selama program berjalan).
+- **Hidangan Sesuai:** Skor bertambah sesuai nilai poin resep dan pesanan dihapus dari daftar aktif.
+- **Hidangan Keliru:** Pesanan tetap bertahan di dalam daftar aktif.
+- **Batas Waktu & Penalti:** Setiap aksi penyajian mengurangi sisa waktu seluruh pesanan aktif sebesar **15 detik**. Jika sisa waktu pesanan mencapai **0 detik**, pesanan otomatis hangus (*timeout*) dengan penalti **-20 skor**.
+
+---
+
+## 📝 PENJELASAN TEKNIS
+
+### Mengapa Doubly Linked List untuk Pesanan Aktif?
+- **Navigasi Dua Arah:** Pemain dapat berpindah maju (`next`) maupun mundur (`prev`) antar-tiket pesanan secara langsung tanpa harus menelusuri ulang dari awal *list*.
+- **Penghapusan Efisien:** Pesanan yang selesai disajikan atau mengalami *timeout* dapat berada di awal, tengah, maupun akhir antrean; DLL memungkinkan penghapusan langsung karena setiap *node* mengenal tetangganya.
+- **Ukuran Dinamis & Urutan Terjaga:** Jumlah tiket berubah sepanjang permainan dan pesanan baru ditambahkan di akhir (*insert last*) sesuai urutan kedatangan.
+
+### Mengapa Multi Linked List untuk Buku Resep?
+- **Representasi One-to-Many:** Satu menu resep (*parent*) memiliki banyak komposisi bahan (*child*), sehingga mencerminkan struktur buku resep secara alami.
+- **Jumlah Bahan Fleksibel:** Setiap menu memiliki jumlah bahan berbeda tanpa menyisakan ruang kosong yang terbuang seperti pada *array* statis.
+- **Pengelolaan Terpisah:** Penambahan, pembaruan, maupun penghapusan satu menu (beserta seluruh bahannya) tidak mengganggu struktur menu lainnya.
+
+---
+
+## ✅ CHECKLIST TUGAS BESAR
+
+- [x] **DLL: Manajemen Pesanan Aktif** (`insertLastOrder`, `deleteFirstOrder`, `deleteLastOrder`, `deleteOrder`, `showAllOrder`, `countOrder`)
+- [x] **DLL: Navigasi Fokus Dua Arah** (`prev` & `next` dengan penanganan `fokusOrder` aman)
+- [x] **DLL: Sistem Timer & Penalti** (`updateWaktuPesanan`, pengurangan 15 detik per aksi, penalti -20 saat *timeout*)
+- [x] **MLL: Manajemen Buku Resep** (`insertLastResep`, `insertLastBahan`, `findResep`, `deleteResep`, `showAllResep`, `showResepDetail`)
+- [x] **MLL: Pembaruan Resep & Bahan** (`updateResep` pada *parent* dan *child*)
+- [x] **Mekanik Memasak & Validasi** (`validasiHidangan` berurutan & `sajikanPesanan`)
+- [x] **Resep Bawaan** (`Classic_Burger`, `Fresh_Salad`, `Tomato_Soup`)
+
+**Tahun:** 2026  
+**Mata Kuliah:** Struktur Data — S1 Sains Data, Universitas Telkom  
+**Status:** Selesai 🚀
